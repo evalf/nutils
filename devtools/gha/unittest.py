@@ -6,8 +6,8 @@ from pathlib import Path
 import sys
 import unittest
 
-source = os.path.dirname(importlib.util.find_spec('nutils._version').origin) + os.sep
-assert source.endswith('nutils' + os.sep)
+source = Path(importlib.util.find_spec('nutils._version').origin).parent
+assert source.name == 'nutils'
 # Dictionary of file names to line coverage data. The line coverage data is a
 # list of `int`s, one for each line, with the following meaning:
 #
@@ -22,7 +22,7 @@ coverage = {}
 if hasattr(sys, 'monitoring'):
 
     def start(code, _):
-        if isinstance(code.co_filename, str) and code.co_filename.startswith(source) and not sys.monitoring.get_local_events(sys.monitoring.COVERAGE_ID, code):
+        if isinstance(code.co_filename, str) and Path(code.co_filename).is_relative_to(source) and not sys.monitoring.get_local_events(sys.monitoring.COVERAGE_ID, code):
             if (file_coverage := coverage.get(code.co_filename)) is None:
                 with open(code.co_filename, 'rb') as f:
                     nlines = sum(1 for _ in f)
@@ -53,7 +53,7 @@ result = runner.run(suite)
 if hasattr(sys, 'monitoring'):
     sys.monitoring.free_tool_id(sys.monitoring.COVERAGE_ID)
 
-coverage = {file_name[len(source) - 7:].replace('\\', '/'): file_coverage for file_name, file_coverage in coverage.items()}
+coverage = {Path(file_name).relative_to(source.parent).as_posix(): file_coverage for file_name, file_coverage in coverage.items()}
 cov_dir = (Path() / 'target' / 'coverage')
 cov_dir.mkdir(parents=True, exist_ok=True)
 cov_file = cov_dir / (os.environ.get('COVERAGE_ID', 'coverage') + '.json')
