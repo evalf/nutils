@@ -6,9 +6,8 @@ from pathlib import Path
 import sys
 import unittest
 
-source = importlib.util.find_spec('nutils').origin
-assert source.endswith(os.sep + '__init__.py')
-source = source[:-11]
+source = os.path.dirname(importlib.util.find_spec('nutils._version').origin) + os.sep
+assert source.endswith('nutils' + os.sep)
 # Dictionary of file names to line coverage data. The line coverage data is a
 # list of `int`s, one for each line, with the following meaning:
 #

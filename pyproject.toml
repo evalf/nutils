@@ -1,5 +1,6 @@
 [project]
 name = "nutils"
+description = "Numerical Utilities for Finite Element Analysis"
 readme = "README.md"
 authors = [
     { name = "Evalf", email = "info@evalf.com" },
@@ -13,7 +14,7 @@ dependencies = [
     "stringly",
     "treelog >=2,<3",
 ]
-dynamic = ["description", "version"]
+dynamic = ["version"]
 classifiers = [
     "License :: OSI Approved :: MIT License",
     "Topic :: Scientific/Engineering :: Mathematics",
@@ -28,5 +29,11 @@ matrix-scipy = ["scipy >=0.13,<2"]
 import-gmsh = ["meshio >=4,<6"]
 
 [build-system]
-requires = ["flit_core >=3.2,<4"]
-build-backend = "flit_core.buildapi"
+requires = ["setuptools >=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.dynamic]
+version = {attr = "nutils._version.version"}
+
+[tool.setuptools.packages.find]
+where = ["src"]

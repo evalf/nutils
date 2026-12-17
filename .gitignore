@@ -3,4 +3,5 @@ __pycache__/
 /build/
 /dist/
 /nutils.egg-info/
+/src/nutils.egg-info/
 /.eggs/
