@@ -1,6 +1,6 @@
 from ._base import Matrix, MatrixError, BackendNotAvailable
 from .. import numeric, _util as util, warnings
-from ctypes import c_int, c_double, c_void_p, byref, sizeof, cast, POINTER, Structure
+from ctypes import c_char_p, c_int, c_double, c_void_p, byref, sizeof, cast, POINTER, Structure
 import treelog as log
 import numpy
 
@@ -8,6 +8,35 @@ import numpy
 libmkl = util.loadlib('mkl_rt')
 if libmkl is None:
     raise BackendNotAvailable('the Intel MKL matrix backend requires libmkl to be installed (try: pip install mkl)')
+
+
+class _MKLVersion(Structure):
+    _fields_ = [
+        ("MajorVersion", c_int),
+        ("MinorVersion", c_int),
+        ("UpdateVersion", c_int),
+        ("ProductStatus", c_char_p),
+        ("Build", c_char_p),
+        ("Processor", c_char_p),
+        ("Platform", c_char_p),
+    ]
+    def __init__(self):
+        libmkl.MKL_Get_Version(byref(self))
+    @property
+    def major_minor(self):
+        return self.MajorVersion, self.MinorVersion
+    def __str__(self):
+        return f"{self.MajorVersion}.{self.MinorVersion}.{self.UpdateVersion}"
+
+
+mkl_version = _MKLVersion()
+
+
+if libmkl.MKL_Get_Max_Threads() > 1 and mkl_version.major_minor < (2024, 1):
+    raise RuntimeError(
+        f"Multi-threaded MKL {mkl_version} has known PARDISO/METIS race conditions; "
+        f"upgrade MKL to >= 2024.1 or set OMP_NUM_THREADS=1 / MKL_NUM_THREADS=1."
+    )
 
 
 def assemble(data, rowptr, colidx, ncols):
