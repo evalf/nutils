@@ -37,3 +37,11 @@ version = {attr = "nutils._version.version"}
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[dependency-groups]
+dev = [
+    "matplotlib >=3.3,<4",
+    "meshio >=4,<6",
+    "nutils-units >=0.3,<0.4",
+    "scipy >=0.13,<2",
+]
