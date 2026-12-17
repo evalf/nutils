@@ -15,9 +15,9 @@ jobs:
         with:
           python-version: "3.13"
       - name: Install dependencies
-        run: python -um pip install flit
+        run: python -um pip install build
       - name: Build package
-        run: python -um flit build
+        run: python -um build
       - name: Publish package to PyPI
         uses: pypa/gh-action-pypi-publish@v1.12.4
         with:

@@ -531,7 +531,7 @@ def in_context(context):
 
 def log_version(f):
 
-    from . import version, version_name
+    from ._version import version, version_name
 
     @functools.wraps(f)
     def log_version(*args, **kwargs):
